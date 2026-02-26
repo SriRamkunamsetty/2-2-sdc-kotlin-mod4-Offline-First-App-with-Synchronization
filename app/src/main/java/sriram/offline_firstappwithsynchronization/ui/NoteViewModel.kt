@@ -1,28 +1,39 @@
 package sriram.offline_firstappwithsynchronization.ui
 
-import android.app.Application
-import androidx.lifecycle.*
-import kotlinx.coroutines.launch
-import sriram.offline_firstappwithsynchronization.data.local.AppDatabase
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
 import sriram.offline_firstappwithsynchronization.data.local.NoteEntity
-import sriram.offline_firstappwithsynchronization.repository.NoteRepository
+import sriram.offline_firstappwithsynchronization.databinding.ItemNoteBinding
 
-class NoteViewModel(application: Application) : AndroidViewModel(application) {
+class NoteAdapter : RecyclerView.Adapter<NoteAdapter.NoteViewHolder>() {
 
-    private val repository: NoteRepository
-    val notes: LiveData<List<NoteEntity>>
+    private var notes = listOf<NoteEntity>()
 
-    init {
-        val dao = AppDatabase.getDatabase(application).noteDao()
-        repository = NoteRepository(dao)
-        notes = repository.allNotes
+    fun submitList(list: List<NoteEntity>) {
+        notes = list
+        notifyDataSetChanged()
     }
 
-    fun insert(note: NoteEntity) = viewModelScope.launch {
-        repository.insert(note)
+    inner class NoteViewHolder(val binding: ItemNoteBinding)
+        : RecyclerView.ViewHolder(binding.root)
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): NoteViewHolder {
+        val binding = ItemNoteBinding.inflate(
+            LayoutInflater.from(parent.context),
+            parent,
+            false
+        )
+        return NoteViewHolder(binding)
     }
 
-    fun sync() = viewModelScope.launch {
-        repository.syncNotes()
+    override fun getItemCount() = notes.size
+
+    override fun onBindViewHolder(holder: NoteViewHolder, position: Int) {
+        val note = notes[position]
+        holder.binding.tvTitle.text = note.title
+        holder.binding.tvContent.text = note.content
+        holder.binding.tvStatus.text =
+            if (note.isSynced) "SYNCED" else "UNSYNCED"
     }
 }

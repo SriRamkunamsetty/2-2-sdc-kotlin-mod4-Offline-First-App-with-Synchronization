@@ -5,6 +5,9 @@ plugins {
 }
 
 android {
+    buildFeatures {
+        viewBinding = true
+    }
     namespace = "sriram.offline_firstappwithsynchronization"
     compileSdk = 35
 

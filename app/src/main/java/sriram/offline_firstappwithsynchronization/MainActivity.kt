@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.work.*
-import sriram.offline_firstappwithsynchronization.ui.NoteViewModel
 import sriram.offline_firstappwithsynchronization.worker.SyncWorker
 import java.util.concurrent.TimeUnit
 
